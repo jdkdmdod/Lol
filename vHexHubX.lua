@@ -752,6 +752,362 @@ function Library:Window(Configs)
             pcall(callback, toggled)
         end
         
+        function Elements:TextBox(text, placeholder, callback)
+    local TextBoxFrame = Instance.new("TextButton")
+    local BoxCorner = Instance.new("UICorner")
+    local BoxTitle = Instance.new("TextLabel")
+    local TextBox = Instance.new("TextBox")
+    local UIStroke = Instance.new("UIStroke")
+
+    TextBoxFrame.Parent = Page
+    TextBoxFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    TextBoxFrame.Size = UDim2.new(1, 0, 0, 52)
+    TextBoxFrame.AutoButtonColor = false
+    TextBoxFrame.Text = ""
+    TextBoxFrame.BorderSizePixel = 0
+
+    BoxCorner.CornerRadius = UDim.new(0, 6)
+    BoxCorner.Parent = TextBoxFrame
+
+    BoxTitle.Parent = TextBoxFrame
+    BoxTitle.BackgroundTransparency = 1
+    BoxTitle.Position = UDim2.new(0, 12, 0, 2)
+    BoxTitle.Size = UDim2.new(1, -24, 0, 20)
+    BoxTitle.Font = Enum.Font.Code
+    BoxTitle.Text = text
+    BoxTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    BoxTitle.TextSize = 13
+    BoxTitle.TextXAlignment = Enum.TextXAlignment.Left
+    BoxTitle.TextYAlignment = Enum.TextYAlignment.Bottom
+
+    TextBox.Parent = TextBoxFrame
+    TextBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    TextBox.BackgroundTransparency = 0
+    TextBox.Position = UDim2.new(0, 12, 0, 24)
+    TextBox.Size = UDim2.new(1, -24, 0, 22)
+    TextBox.Font = Enum.Font.Code
+    TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextBox.TextSize = 12
+    TextBox.TextXAlignment = Enum.TextXAlignment.Left
+    TextBox.Text = placeholder or ""
+    TextBox.PlaceholderText = placeholder or "Enter text..."
+    TextBox.ClearTextOnFocus = false
+    TextBox.BorderSizePixel = 0
+
+    local TextBoxCorner = Instance.new("UICorner")
+    TextBoxCorner.CornerRadius = UDim.new(0, 4)
+    TextBoxCorner.Parent = TextBox
+
+    TextBox.FocusLost:Connect(function()
+        pcall(callback, TextBox.Text)
+    end)
+end
+
+function Elements:ColorPicker(Configs)
+    local name = Configs.Title or "Color Picker"
+    local Default = Configs.Default or Color3.fromRGB(255, 177, 24)
+    local Callback = Configs.Callback or function() end
+    
+    local ColorH, ColorS, ColorV = Color3.toHSV(Default)
+    pcall(Callback, Default)
+
+    local TextButton = Instance.new("Frame")
+    local TextButtonCorner = Instance.new("UICorner")
+    local TextButtonStroke = Instance.new("UIStroke")
+    
+    TextButton.Parent = Page
+    TextButton.Size = UDim2.new(1, 0, 0, 25)
+    TextButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    TextButton.ClipsDescendants = true
+
+    TextButtonCorner.CornerRadius = UDim.new(0, 6)
+    TextButtonCorner.Parent = TextButton
+
+    TextButtonStroke.Color = Color3.fromRGB(45, 45, 45)
+    TextButtonStroke.Thickness = 1
+    TextButtonStroke.Parent = TextButton
+
+    local click = Instance.new("TextButton")
+    click.Parent = TextButton
+    click.Size = UDim2.new(1, 0, 0, 25)
+    click.BackgroundTransparency = 1
+    click.AutoButtonColor = false
+    click.Text = ""
+
+    local TextLabel = Instance.new("TextLabel")
+    TextLabel.Parent = TextButton
+    TextLabel.Size = UDim2.new(1, -10, 0, 25)
+    TextLabel.Position = UDim2.new(0, 35, 0, 0)
+    TextLabel.TextSize = 12
+    TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TextLabel.Text = name
+    TextLabel.Font = Enum.Font.Code
+    TextLabel.BackgroundTransparency = 1
+
+    local picker = Instance.new("Frame")
+    local pickerCorner = Instance.new("UICorner")
+    local pickerStroke = Instance.new("UIStroke")
+    
+    picker.Parent = TextButton
+    picker.Size = UDim2.new(0, 20, 0, 20)
+    picker.Position = UDim2.new(0, 5, 0, 2.5)
+    picker.BackgroundColor3 = Default
+
+    pickerCorner.CornerRadius = UDim.new(0, 4)
+    pickerCorner.Parent = picker
+
+    pickerStroke.Color = Color3.fromRGB(60, 60, 60)
+    pickerStroke.Thickness = 1
+    pickerStroke.Parent = picker
+
+    local RainbowToggle = Instance.new("TextButton")
+    local RainbowToggleCorner = Instance.new("UICorner")
+    
+    RainbowToggle.Parent = TextButton
+    RainbowToggle.Size = UDim2.new(0, 60, 0, 20)
+    RainbowToggle.Position = UDim2.new(1, -70, 0, 2.5)
+    RainbowToggle.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    RainbowToggle.Font = Enum.Font.Code
+    RainbowToggle.Text = "Rainbow"
+    RainbowToggle.TextColor3 = Color3.fromRGB(150, 150, 150)
+    RainbowToggle.TextSize = 10
+    RainbowToggle.ZIndex = 5
+
+    RainbowToggleCorner.CornerRadius = UDim.new(0, 4)
+    RainbowToggleCorner.Parent = RainbowToggle
+
+    local UI_Grade = Instance.new("ImageButton")
+    local UI_GradeCorner = Instance.new("UICorner")
+    local UI_GradeStroke = Instance.new("UIStroke")
+    
+    UI_Grade.Parent = TextButton
+    UI_Grade.Size = UDim2.new(1, -100, 0, 95)
+    UI_Grade.Position = UDim2.new(0, 10, 0, 37)
+    UI_Grade.Visible = false
+    UI_Grade.Image = "rbxassetid://4155801252"
+
+    UI_GradeCorner.CornerRadius = UDim.new(0, 4)
+    UI_GradeCorner.Parent = UI_Grade
+
+    UI_GradeStroke.Color = Color3.fromRGB(50, 50, 50)
+    UI_GradeStroke.Parent = UI_Grade
+
+    local SavePos = Instance.new("Frame")
+    SavePos.Parent = UI_Grade
+    SavePos.Visible = false
+
+    local grade = Instance.new("TextButton")
+    local gradeCorner = Instance.new("UICorner")
+    local gradeStroke = Instance.new("UIStroke")
+    local gradGradient = Instance.new("UIGradient")
+    
+    grade.Parent = TextButton
+    grade.Size = UDim2.new(0, 30, 0, 95)
+    grade.Position = UDim2.new(1, -10, 0, 37)
+    grade.AnchorPoint = Vector2.new(1, 0)
+    grade.Visible = false
+    grade.Text = ""
+
+    gradeCorner.CornerRadius = UDim.new(0, 4)
+    gradeCorner.Parent = grade
+
+    gradeStroke.Color = Color3.fromRGB(50, 50, 50)
+    gradeStroke.Parent = grade
+
+    gradGradient.Rotation = 90
+    gradGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 4)),
+        ColorSequenceKeypoint.new(0.20, Color3.fromRGB(234, 255, 0)),
+        ColorSequenceKeypoint.new(0.40, Color3.fromRGB(21, 255, 0)),
+        ColorSequenceKeypoint.new(0.60, Color3.fromRGB(0, 255, 255)),
+        ColorSequenceKeypoint.new(0.80, Color3.fromRGB(0, 17, 255)),
+        ColorSequenceKeypoint.new(0.90, Color3.fromRGB(255, 0, 251)),
+        ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 4))
+    })
+    gradGradient.Parent = grade
+
+    local SavePos2 = Instance.new("Frame")
+    SavePos2.Parent = grade
+    SavePos2.Visible = false
+    SavePos2.Size = UDim2.new(1, 0, 0, 0)
+
+    local A_1 = Instance.new("Frame")
+    local A_1Stroke = Instance.new("UIStroke")
+    
+    A_1.Parent = TextButton
+    A_1.Size = UDim2.new(1, 0, 0, 1)
+    A_1.Position = UDim2.new(0, 0, 0, 30)
+    A_1.Visible = false
+    A_1Stroke.Color = Color3.fromRGB(45, 45, 45)
+    A_1Stroke.Parent = A_1
+
+    local Select1 = Instance.new("Frame")
+    local Select1Corner = Instance.new("UICorner")
+    local Select1Stroke = Instance.new("UIStroke")
+    
+    Select1.Parent = grade
+    Select1.Size = UDim2.new(1, 0, 0, 6)
+    Select1.Position = UDim2.new(0, 0, 0, ColorH * 95)
+    Select1.BackgroundTransparency = 1
+    Select1.Active = true
+    Select1.Draggable = true
+
+    Select1Corner.CornerRadius = UDim.new(1, 0)
+    Select1Corner.Parent = Select1
+    Select1Stroke.Color = Color3.fromRGB(255, 255, 255)
+    Select1Stroke.Thickness = 1.5
+    Select1Stroke.Parent = Select1
+
+    local Select2 = Instance.new("Frame")
+    local Select2Corner = Instance.new("UICorner")
+    local Select2Stroke = Instance.new("UIStroke")
+    
+    Select2.Parent = UI_Grade
+    Select2.Size = UDim2.new(0, 10, 0, 10)
+    Select2.Position = UDim2.new(0, ColorS * 222, 0, (1 - ColorV) * 95)
+    Select2.BackgroundTransparency = 1
+    Select2.Active = true
+    Select2.Draggable = true
+
+    Select2Corner.CornerRadius = UDim.new(1, 0)
+    Select2Corner.Parent = Select2
+    Select2Stroke.Color = Color3.fromRGB(255, 255, 255)
+    Select2Stroke.Thickness = 1.5
+    Select2Stroke.Parent = Select2
+
+    local function callback()
+        pcall(Callback, Color3.fromHSV(ColorH, ColorS, ColorV))
+    end
+
+    local function updcolorpicker()
+        ColorH = math.clamp(Select1.Position.Y.Offset / 95, 0, 1)
+        ColorS = math.clamp(Select2.Position.X.Offset / UI_Grade.AbsoluteSize.X, 0, 1)
+        ColorV = math.clamp(1 - (Select2.Position.Y.Offset / 95), 0, 1)
+        
+        UI_Grade.ImageColor3 = Color3.fromHSV(ColorH, 1, 1)
+        picker.BackgroundColor3 = Color3.fromHSV(ColorH, ColorS, ColorV)
+        callback()
+    end
+
+    local IsRainbow = false
+    local RainbowConnection = nil
+
+    local function ToggleRainbow(State)
+        IsRainbow = State
+        if IsRainbow then
+            RainbowToggle.TextColor3 = Color3.fromRGB(255, 177, 24)
+            
+            RainbowConnection = game:GetService("RunService").RenderStepped:Connect(function()
+                local Hue = (tick() % 5) / 5
+                picker.BackgroundColor3 = Color3.fromHSV(Hue, 1, 1)
+                pcall(Callback, picker.BackgroundColor3)
+                
+                Select1.Position = UDim2.new(0, 0, 0, Hue * 95)
+                UI_Grade.ImageColor3 = Color3.fromHSV(Hue, 1, 1)
+            end)
+        else
+            RainbowToggle.TextColor3 = Color3.fromRGB(150, 150, 150)
+            if RainbowConnection then
+                RainbowConnection:Disconnect()
+                RainbowConnection = nil
+            end
+            updcolorpicker()
+        end
+    end
+
+    RainbowToggle.MouseButton1Click:Connect(function()
+        ToggleRainbow(not IsRainbow)
+    end)
+
+    UI_Grade.MouseButton1Click:Connect(function()
+        ToggleRainbow(false)
+        local mouse = UserInputService:GetMouseLocation()
+        local savepos = UI_Grade.AbsolutePosition
+        local newX = math.clamp(mouse.X - savepos.X, 0, UI_Grade.AbsoluteSize.X)
+        local newY = math.clamp(mouse.Y - savepos.Y - 36, 0, 95)
+        TweenService:Create(Select2, TweenInfo.new(0.2), {Position = UDim2.new(0, newX, 0, newY)}):Play()
+        task.wait(0.05)
+        updcolorpicker()
+    end)
+
+    grade.MouseButton1Click:Connect(function()
+        ToggleRainbow(false)
+        local mouse = UserInputService:GetMouseLocation().Y - 36
+        local savepos = grade.AbsolutePosition.Y
+        local newY = math.clamp(mouse - savepos, 0, 95)
+        TweenService:Create(Select1, TweenInfo.new(0.2), {Position = UDim2.new(0, 0, 0, newY)}):Play()
+        task.wait(0.05)
+        updcolorpicker()
+    end)
+
+    Select1.Changed:Connect(function(prop)
+        if prop == "Position" then
+            Select1.Position = UDim2.new(0, 0, 0, math.clamp(Select1.Position.Y.Offset, 0, 95))
+            if not IsRainbow then
+                updcolorpicker()
+            end
+        end
+    end)
+
+    Select2.Changed:Connect(function(prop)
+        if prop == "Position" then
+            Select2.Position = UDim2.new(0, math.clamp(Select2.Position.X.Offset, 0, 222), 0, math.clamp(Select2.Position.Y.Offset, 0, 95))
+            if not IsRainbow then
+                updcolorpicker()
+            end
+        end
+    end)
+
+    TextButton.Changed:Connect(function(prop)
+        if prop == "Size" then
+            if TextButton.Size.Y.Offset >= 60 then
+                picker.Position = UDim2.new(0, 5, 0, 5)
+                RainbowToggle.Position = UDim2.new(1, -70, 0, 5)
+                UI_Grade.Visible = true
+                A_1.Visible = true
+                grade.Visible = true
+            else
+                picker.Position = UDim2.new(0, 5, 0, 2.5)
+                RainbowToggle.Position = UDim2.new(1, -70, 0, 2.5)
+                UI_Grade.Visible = false
+                A_1.Visible = false
+                grade.Visible = false
+            end
+        end
+    end)
+
+    local onoff = false
+    click.MouseButton1Click:Connect(function()
+        onoff = not onoff
+        if onoff == true then
+            TweenService:Create(TextButton, TweenInfo.new(0.2, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 0, 145)}):Play()
+        else
+            TweenService:Create(TextButton, TweenInfo.new(0.2, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 0, 25)}):Play()
+        end
+    end)
+    
+    updcolorpicker()
+    return picker
+end
+
+function Elements:State(text)
+    local Lab = Instance.new("TextLabel")
+    local LabCorner = Instance.new("UICorner")
+    
+    Lab.Parent = Page 
+    Lab.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Lab.Size = UDim2.new(1, 0, 0, 28)
+    Lab.Font = Enum.Font.Code
+    Lab.Text = text
+    Lab.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Lab.TextSize = 13
+
+    LabCorner.CornerRadius = UDim.new(0, 6)
+    LabCorner.Parent = Lab
+    return Lab
+end
+
         function Elements:Slider(text, min, max, default, callback)
             local SliderFrame = Instance.new("Frame")
             local SlideCorner = Instance.new("UICorner")
