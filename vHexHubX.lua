@@ -310,11 +310,13 @@ function WindowObj:Tab(text, isFirst, icon)
     Page.Parent = PagesFrame
     Page.BackgroundTransparency = 1
     Page.Size = UDim2.new(1, 0, 1, 0)
-    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
-    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    Page.ScrollBarThickness = 2
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0) -- تم التعديل هنا
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y -- هذا سيقوم بتحديث الحجم تلقائياً
+    Page.ScrollBarThickness = 6 -- زيادة سمك الشريط لسهولة السحب
     Page.ScrollBarImageColor3 = CurrentAccent
     Page.Visible = false
+    Page.ScrollingDirection = Enum.ScrollingDirection.Y
+    Page.ClipsDescendants = true
     
     PageLayout.Parent = Page
     PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -326,6 +328,7 @@ function WindowObj:Tab(text, isFirst, icon)
     PagePadding.PaddingTop = UDim.new(0, 10)
     PagePadding.PaddingBottom = UDim.new(0, 10)
 
+    -- تأكيد تحديث الحجم عند إضافة أي عنصر
     PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
     end)
