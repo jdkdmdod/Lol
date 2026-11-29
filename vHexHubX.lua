@@ -250,7 +250,7 @@ function Library:Window(Configs)
     end
     
     local WindowObj = {}
-    function WindowObj:Tab(text, isFirst, icon)
+function WindowObj:Tab(text, isFirst, icon)
     local TabBtn = Instance.new("TextButton")
     local TabCorner = Instance.new("UICorner")
     local TabIcon = Instance.new("ImageLabel")
@@ -325,6 +325,10 @@ function Library:Window(Configs)
     PagePadding.PaddingRight = UDim.new(0, 10)
     PagePadding.PaddingTop = UDim.new(0, 10)
     PagePadding.PaddingBottom = UDim.new(0, 10)
+
+    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
+    end)
     
     local function Activate()
         for _, btn in pairs(TabsFrame:GetChildren()) do
