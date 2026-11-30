@@ -249,8 +249,25 @@ function Library:Window(Configs)
         Title.Text = (Configs.Hub.Name or "Library") .. " | " .. (Configs.Hub.By or "")
     end
     
-    local WindowObj = {}
+        local WindowObj = {}
+
 function WindowObj:Tab(text, isFirst, icon)
+    if not TabsFrame:FindFirstChildOfClass("UIListLayout") then
+        local TabsListLayout = Instance.new("UIListLayout")
+        TabsListLayout.Padding = UDim.new(0, 5)
+        TabsListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        TabsListLayout.Parent = TabsFrame
+
+        TabsFrame.ScrollBarThickness = 3
+        TabsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+        TabsFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        TabsFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+
+        TabsListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+            TabsFrame.CanvasSize = UDim2.new(0, 0, 0, TabsListLayout.AbsoluteContentSize.Y + 10)
+        end)
+    end
+
     local TabBtn = Instance.new("TextButton")
     local TabCorner = Instance.new("UICorner")
     local TabIcon = Instance.new("ImageLabel")
@@ -309,13 +326,11 @@ function WindowObj:Tab(text, isFirst, icon)
     Page.Name = text .. "Page"
     Page.Parent = PagesFrame
     Page.BackgroundTransparency = 1
-    Page.BorderSizePixel = 0
     Page.Size = UDim2.new(1, 0, 1, 0)
-    Page.ScrollBarThickness = 2
-    Page.ScrollBarImageColor3 = CurrentAccent
-    Page.ScrollingDirection = Enum.ScrollingDirection.Y
     Page.CanvasSize = UDim2.new(0, 0, 0, 0)
     Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.ScrollBarThickness = 2
+    Page.ScrollBarImageColor3 = CurrentAccent
     Page.Visible = false
     
     PageLayout.Parent = Page
@@ -327,10 +342,6 @@ function WindowObj:Tab(text, isFirst, icon)
     PagePadding.PaddingRight = UDim.new(0, 10)
     PagePadding.PaddingTop = UDim.new(0, 10)
     PagePadding.PaddingBottom = UDim.new(0, 10)
-
-    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
-    end)
     
     local function Activate()
         for _, btn in pairs(TabsFrame:GetChildren()) do
@@ -359,7 +370,7 @@ function WindowObj:Tab(text, isFirst, icon)
     if isFirst then
         Activate()
     end
-        
+    
         local Elements = {Page = Page}
         
         function Elements:Discord(Configs)
