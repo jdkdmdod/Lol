@@ -250,24 +250,23 @@ function Library:Window(Configs)
     end
     
     local WindowObj = {}
+
 function WindowObj:Tab(text, isFirst, icon)
     local TabBtn = Instance.new("TextButton")
     local TabCorner = Instance.new("UICorner")
     local TabIcon = Instance.new("ImageLabel")
     local TabText = Instance.new("TextLabel")
-    
+
     TabBtn.Name = text
     TabBtn.Parent = TabsFrame
     TabBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
     TabBtn.Size = UDim2.new(1, -20, 0, 30)
     TabBtn.Font = Enum.Font.Gotham
     TabBtn.Text = ""
-    TabBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-    TabBtn.TextSize = 13
-    
+
     TabCorner.CornerRadius = UDim.new(0, 4)
     TabCorner.Parent = TabBtn
-    
+
     TabIcon.Name = "TabIcon"
     TabIcon.Parent = TabBtn
     TabIcon.BackgroundTransparency = 1
@@ -276,7 +275,7 @@ function WindowObj:Tab(text, isFirst, icon)
     TabIcon.ImageColor3 = Color3.fromRGB(200, 200, 200)
     TabIcon.ScaleType = Enum.ScaleType.Fit
     TabIcon.Visible = false
-    
+
     if icon and icon ~= "" then
         if string.match(tostring(icon), "^%d+$") then
             TabIcon.Image = "rbxassetid://" .. icon
@@ -285,7 +284,7 @@ function WindowObj:Tab(text, isFirst, icon)
         end
         TabIcon.Visible = true
     end
-    
+
     TabText.Name = "TabText"
     TabText.Parent = TabBtn
     TabText.BackgroundTransparency = 1
@@ -295,68 +294,90 @@ function WindowObj:Tab(text, isFirst, icon)
     TabText.TextColor3 = Color3.fromRGB(200, 200, 200)
     TabText.TextSize = 13
     TabText.TextXAlignment = Enum.TextXAlignment.Center
-    
+
     if icon and icon ~= "" then
         TabText.Position = UDim2.new(0, 30, 0, 0)
         TabText.Size = UDim2.new(1, -20, 1, 0)
         TabText.TextXAlignment = Enum.TextXAlignment.Left
     end
-    
+
     local Page = Instance.new("ScrollingFrame")
     local PageLayout = Instance.new("UIListLayout")
     local PagePadding = Instance.new("UIPadding")
-    
+
     Page.Name = text .. "Page"
     Page.Parent = PagesFrame
     Page.BackgroundTransparency = 1
     Page.Size = UDim2.new(1, 0, 1, 0)
-    Page.CanvasSize = UDim2.new(0, 0, 0, 0) -- تم التعديل هنا
-    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y -- هذا سيقوم بتحديث الحجم تلقائياً
-    Page.ScrollBarThickness = 6 -- زيادة سمك الشريط لسهولة السحب
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.None
+    Page.ScrollingDirection = Enum.ScrollingDirection.Y
+    Page.ScrollingEnabled = true
+    Page.Active = true
+    Page.ClipsDescendants = true
+    Page.ScrollBarThickness = 3
     Page.ScrollBarImageColor3 = CurrentAccent
     Page.Visible = false
-    Page.ScrollingDirection = Enum.ScrollingDirection.Y
-    Page.ClipsDescendants = true
-    
+
     PageLayout.Parent = Page
     PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
     PageLayout.Padding = UDim.new(0, 8)
-    
+
     PagePadding.Parent = Page
     PagePadding.PaddingLeft = UDim.new(0, 10)
     PagePadding.PaddingRight = UDim.new(0, 10)
     PagePadding.PaddingTop = UDim.new(0, 10)
     PagePadding.PaddingBottom = UDim.new(0, 10)
 
-    -- تأكيد تحديث الحجم عند إضافة أي عنصر
-    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
+    local function UpdateCanvas()
+        Page.CanvasSize = UDim2.new(
+            0, 0, 0,
+            PageLayout.AbsoluteContentSize.Y + 25
+        )
+    end
+
+    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdateCanvas)
+    Page.ChildAdded:Connect(function()
+        task.defer(UpdateCanvas)
     end)
-    
+    Page.ChildRemoved:Connect(function()
+        task.defer(UpdateCanvas)
+    end)
+
+    task.defer(UpdateCanvas)
+
     local function Activate()
         for _, btn in pairs(TabsFrame:GetChildren()) do
             if btn:IsA("TextButton") then
                 btn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
                 local txt = btn:FindFirstChild("TabText")
                 local icn = btn:FindFirstChild("TabIcon")
-                if txt then txt.TextColor3 = Color3.fromRGB(200, 200, 200) end
-                if icn then icn.ImageColor3 = Color3.fromRGB(200, 200, 200) end
+
+                if txt then
+                    txt.TextColor3 = Color3.fromRGB(200, 200, 200)
+                end
+
+                if icn then
+                    icn.ImageColor3 = Color3.fromRGB(200, 200, 200)
+                end
             end
         end
+
         for _, pg in pairs(PagesFrame:GetChildren()) do
             if pg:IsA("ScrollingFrame") then
                 pg.Visible = false
             end
         end
-        
+
         TabBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
         TabText.TextColor3 = Color3.fromRGB(255, 255, 255)
         TabIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
         Page.Visible = true
+        UpdateCanvas()
     end
-    
+
     TabBtn.MouseButton1Click:Connect(Activate)
-    
+
     if isFirst then
         Activate()
     end
@@ -1539,8 +1560,7 @@ end
         end
         
         return Elements
-    end
-    
+        end
     return WindowObj
 end
 
