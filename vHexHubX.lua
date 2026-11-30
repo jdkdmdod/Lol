@@ -328,15 +328,33 @@ function WindowObj:Tab(text, isFirst, icon)
     Page.BackgroundTransparency = 1
     Page.Size = UDim2.new(1, 0, 1, 0)
     Page.CanvasSize = UDim2.new(0, 0, 0, 0)
-    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    Page.ScrollBarThickness = 2
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.None
+    Page.ScrollingDirection = Enum.ScrollingDirection.Y
+    Page.ScrollingEnabled = true
+    Page.Active = true
+    Page.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+    Page.ScrollBarThickness = 4
     Page.ScrollBarImageColor3 = CurrentAccent
     Page.Visible = false
-    
+    Page.ClipsDescendants = true
+
     PageLayout.Parent = Page
     PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
     PageLayout.Padding = UDim.new(0, 8)
-    
+
+    local function UpdatePageCanvas()
+        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
+    end
+
+    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(UpdatePageCanvas)
+    Page.ChildAdded:Connect(function()
+        task.defer(UpdatePageCanvas)
+    end)
+    Page.ChildRemoved:Connect(function()
+        task.defer(UpdatePageCanvas)
+    end)
+    task.defer(UpdatePageCanvas)
+
     PagePadding.Parent = Page
     PagePadding.PaddingLeft = UDim.new(0, 10)
     PagePadding.PaddingRight = UDim.new(0, 10)
@@ -363,6 +381,7 @@ function WindowObj:Tab(text, isFirst, icon)
         TabText.TextColor3 = Color3.fromRGB(255, 255, 255)
         TabIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
         Page.Visible = true
+        task.defer(UpdatePageCanvas)
     end
     
     TabBtn.MouseButton1Click:Connect(Activate)
