@@ -1887,7 +1887,9 @@ end
 
                     local tbl = {}
                     for k, v in pairs(Selected) do
-                        if v then table.insert(tbl, k) end
+                        if v then
+                            table.insert(tbl, k)
+                        end
                     end
 
                     pcall(Callback, tbl)
@@ -1896,6 +1898,29 @@ end
                 OptionButtons[option] = OptBtn
             end
         end
+    end
+
+    local function Refresh(NewOptions)
+        local NewList = {}
+        local Valid = {}
+
+        for _, option in ipairs(NewOptions or {}) do
+            if typeof(option) == "string" and not Valid[option] then
+                Valid[option] = true
+                table.insert(NewList, option)
+            end
+        end
+
+        Options = NewList
+
+        for option in pairs(Selected) do
+            if not Valid[option] then
+                Selected[option] = nil
+            end
+        end
+
+        SearchBox.Text = ""
+        RefreshOptions()
     end
 
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -1929,13 +1954,16 @@ end
         GetSelected = function()
             local tbl = {}
             for k, v in pairs(Selected) do
-                if v then table.insert(tbl, k) end
+                if v then
+                    table.insert(tbl, k)
+                end
             end
             return tbl
         end,
 
+        Refresh = Refresh,
+
         Update = function(NewOptions, NewDefault)
-            Options = NewOptions or {}
             Selected = {}
 
             if NewDefault then
@@ -1946,9 +1974,8 @@ end
                 end
             end
 
-            SearchBox.Text = ""
-            RefreshOptions()
-            pcall(Callback, {table.unpack(NewDefault or {})})
+            Refresh(NewOptions)
+            pcall(Callback, NewDefault or {})
         end
     }
 end
