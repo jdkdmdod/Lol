@@ -5,7 +5,7 @@ local Configs_HUB = {
   Cor_Text = Color3.fromRGB(240, 240, 240),
   Cor_DarkText = Color3.fromRGB(140, 140, 140),
   Corner_Radius = UDim.new(0, 4),
-  Text_Font = Enum.Font.FredokaOne
+  Text_Font = Enum.Font.Code
 }
 
 local CoreGui = game:GetService("CoreGui")
@@ -609,6 +609,7 @@ function MakeWindow(Configs)
   function MakeTab(Configs)
     local TabName = Configs.Name or "Tab"
     local TabTitle = Configs.TabTitle or false
+    local TabIcon = Configs.Icon or ""
     
     local Frame = Create("Frame", ScrollBar, {
       Size = UDim2.new(1, 0, 0, 25),
@@ -621,13 +622,33 @@ function MakeWindow(Configs)
       Text = ""
     })
     
+    local IconLabel = Create("ImageLabel", Frame, {
+      Size = UDim2.new(0, 14, 0, 14),
+      Position = UDim2.new(0, 10, 0.5, -7),
+      BackgroundTransparency = 1,
+      ImageColor3 = Configs_HUB.Cor_DarkText,
+      ScaleType = Enum.ScaleType.Fit,
+      Visible = (TabIcon ~= "")
+    })
+    
+    if TabIcon ~= "" then
+        local iconStr = tostring(TabIcon)
+        if iconStr:match("^%d+$") then
+            IconLabel.Image = "rbxassetid://" .. iconStr
+        else
+            IconLabel.Image = iconStr
+        end
+    end
+    
     local TextLabel = Create("TextLabel", Frame, {
-      Size = UDim2.new(1, 0, 1, 0),
+      Size = (TabIcon ~= "") and UDim2.new(1, -32, 1, 0) or UDim2.new(1, 0, 1, 0),
+      Position = (TabIcon ~= "") and UDim2.new(0, 29, 0, 0) or UDim2.new(0, 0, 0, 0),
       BackgroundTransparency = 1,
       Font = Configs_HUB.Text_Font,
       TextColor3 = textcolor,
       TextSize = textsize,
-      Text = TabName
+      Text = TabName,
+      TextXAlignment = (TabIcon ~= "") and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
     })
     
     local Container = Create("ScrollingFrame", Containers, {
@@ -661,10 +682,14 @@ function MakeWindow(Configs)
         if frame:IsA("Frame") and frame:FindFirstChild("TextLabel") and frame.TextLabel ~= TextLabel then
           CreateTween(frame.TextLabel, "TextColor3", Configs_HUB.Cor_DarkText, 0.3, false)
           frame.TextLabel.TextSize = 14
+          if frame:FindFirstChild("ImageLabel") then
+            CreateTween(frame.ImageLabel, "ImageColor3", Configs_HUB.Cor_DarkText, 0.3, false)
+          end
         end
       end
       Container.Visible = true
       CreateTween(TextLabel, "TextColor3", Configs_HUB.Cor_Text, 0.3, false)
+      CreateTween(IconLabel, "ImageColor3", Configs_HUB.Cor_Text, 0.3, false)
       TextLabel.TextSize = 15
     end)
     
@@ -699,7 +724,7 @@ function MakeWindow(Configs)
     })
     
     local ImageLabel = Create("ImageLabel", TextButton, {
-      Image = "rbxassetid://15155219405",
+      Image = "rbxassetid://7734010488",
       Size = UDim2.new(0, 20, 0, 20),
       Position = UDim2.new(0, 5, 0, 2.5),
       BackgroundTransparency = 1,
