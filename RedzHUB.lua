@@ -907,7 +907,7 @@ function MakeWindow(Configs)
     local Callback = Configs.Callback or function() end
     
     local Frame = Create("Frame", parent, {
-      Size = UDim2.new(1, 0, 0, 25),
+      Size = UDim2.new(1, 0, 0, 35),
       BackgroundColor3 = Configs_HUB.Cor_Options,
       Name = "Frame"
     })Corner(Frame)Stroke(Frame)
@@ -916,8 +916,8 @@ function MakeWindow(Configs)
       TextSize = 12,
       TextColor3 = Configs_HUB.Cor_Text,
       Text = SliderName,
-      Size = UDim2.new(1, -150, 1, 0),
-      Position = UDim2.new(0, 35, 0, 0),
+      Size = UDim2.new(0, 120, 0, 20),
+      Position = UDim2.new(0, 10, 0, 5),
       BackgroundTransparency = 1,
       TextXAlignment = "Left",
       Font = Configs_HUB.Text_Font
@@ -925,17 +925,17 @@ function MakeWindow(Configs)
     
     local TextBox = Create("TextBox", Frame, {
       Font = Configs_HUB.Text_Font,
-      Size = UDim2.new(0, 45, 0, 20),
+      Size = UDim2.new(0, 40, 0, 20),
       Text = tostring(Default),
-      Position = UDim2.new(1, -50, 0.5, -10),
+      Position = UDim2.new(1, -50, 0, 5),
       TextColor3 = Configs_HUB.Cor_Text,
       BackgroundTransparency = 1,
       TextXAlignment = Enum.TextXAlignment.Right
     })
     
     local SliderBar1 = Create("TextLabel", Frame, {
-      Size = UDim2.new(0, 100, 0, 7.5),
-      Position = UDim2.new(0, 35, 0.5, 0),
+      Size = UDim2.new(1, -20, 0, 7.5),
+      Position = UDim2.new(0, 10, 1, -15),
       AnchorPoint = Vector2.new(0, 0.5),
       BackgroundColor3 = Configs_HUB.Cor_Stroke,
       Text = ""
@@ -974,8 +974,9 @@ function MakeWindow(Configs)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             MouseEnterOrLeave = true
             while MouseEnterOrLeave do task.wait()
-                local MousePos = UserInputService:GetMouseLocation().X - SavePos.AbsolutePosition.X
-                Slider.Position = UDim2.new(0, math.clamp(MousePos, 0, 100), 0.5, 0)
+                local MousePos = UserInputService:GetMouseLocation().X - SliderBar1.AbsolutePosition.X
+                local Percent = math.clamp(MousePos / SliderBar1.AbsoluteSize.X, 0, 1)
+                Slider.Position = UDim2.new(Percent, 0, 0.5, 0)
             end
         end
     end)
@@ -989,18 +990,15 @@ function MakeWindow(Configs)
     local function SliderSet(NewValue)
       local max, min = MaxValue * Increase, MinValue * Increase
       local SliderPos = (NewValue - min) / (max - min)
-      local X_Offset = SliderPos * 100
-      local SliderPosition = UDim2.new(0, X_Offset + 1, 0, 0)
-      CreateTween(Slider, "Position", SliderPosition, 0.5, false)
+      Slider.Position = UDim2.new(SliderPos, 0, 0.5, 0)
     end
     SliderSet(Default)
     
     Slider.Changed:Connect(function(prop)
       if prop == "Position" then
-        Slider.Position = UDim2.new(0, math.clamp(Slider.Position.X.Offset, 0, 100), 0.5, 0)
-        SliderBar2.Size = UDim2.new(0, Slider.Position.X.Offset, 1, 0)
-        local SliderPos = Slider.Position.X.Offset / 100
-        local A_1 = math.floor(((SliderPos * MaxValue) / MaxValue) * (MaxValue - MinValue) + MinValue)
+        local Percent = math.clamp(Slider.Position.X.Scale, 0, 1)
+        SliderBar2.Size = UDim2.new(Percent, 0, 1, 0)
+        local A_1 = math.floor((Percent * (MaxValue - MinValue)) + MinValue)
         UpdCounter(A_1)
       end
     end)
