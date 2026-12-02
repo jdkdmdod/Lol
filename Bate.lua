@@ -1782,33 +1782,31 @@ end
     local Callback = Configs.Callback or function() end
     local isMulti = Configs.Multi
     if isMulti == nil then isMulti = true end
-    local requiresKey = Configs.RequiresKey or false
 
     local Selected = {}
-    for _, v in pairs(DefaultSelected) do Selected[v] = true end
+    for _, v in pairs(DefaultSelected) do
+        if typeof(v) == "string" then
+            Selected[v] = true
+        end
+    end
 
     local Frame = Instance.new("Frame")
-    local FrameCorner = Instance.new("UICorner")
-    local FrameStroke = Instance.new("UIStroke")
-    
     Frame.Parent = Page
     Frame.Size = UDim2.new(1, 0, 0, 25)
     Frame.BackgroundColor3 = Color_Sec
     Frame.ClipsDescendants = true
 
-    FrameCorner.CornerRadius = UDim.new(0, 6)
-    FrameCorner.Parent = Frame
-    FrameStroke.Color = Color3.fromRGB(45, 45, 45)
-    FrameStroke.Parent = Frame
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 6)
 
-    local click = Instance.new("TextButton")
-    click.Parent = Frame
+    local Stroke = Instance.new("UIStroke", Frame)
+    Stroke.Color = Color3.fromRGB(45, 45, 45)
+
+    local click = Instance.new("TextButton", Frame)
     click.Size = UDim2.new(1, 0, 0, 25)
     click.BackgroundTransparency = 1
     click.Text = ""
 
-    local TextLabel = Instance.new("TextLabel")
-    TextLabel.Parent = Frame
+    local TextLabel = Instance.new("TextLabel", Frame)
     TextLabel.Size = UDim2.new(1, -70, 0, 25)
     TextLabel.Position = UDim2.new(0, 10, 0, 0)
     TextLabel.TextSize = 12
@@ -1818,180 +1816,139 @@ end
     TextLabel.Font = Enum.Font.Code
     TextLabel.BackgroundTransparency = 1
 
-    local DropIcon = Instance.new("ImageLabel")
-    DropIcon.Parent = Frame
+    local DropIcon = Instance.new("ImageLabel", Frame)
     DropIcon.Size = UDim2.new(0, 14, 0, 14)
     DropIcon.Position = UDim2.new(1, -22, 0, 5.5)
     DropIcon.BackgroundTransparency = 1
     DropIcon.Image = "rbxassetid://6031091004"
     DropIcon.ImageColor3 = Color_Text
-    DropIcon.Rotation = 0
 
-    local SearchBox = Instance.new("TextBox")
-    SearchBox.Parent = Frame
+    local SearchBox = Instance.new("TextBox", Frame)
     SearchBox.Size = UDim2.new(1, -20, 0, 20)
     SearchBox.Position = UDim2.new(0, 10, 0, 30)
     SearchBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
     SearchBox.TextColor3 = Color_Text
     SearchBox.PlaceholderText = "Search options..."
-    SearchBox.Text = ""
     SearchBox.TextSize = 11
     SearchBox.Font = Enum.Font.Code
     SearchBox.Visible = false
+
     Instance.new("UICorner", SearchBox).CornerRadius = UDim.new(0, 4)
 
-    local OptionContainer = Instance.new("ScrollingFrame")
-    OptionContainer.Parent = Frame
+    local OptionContainer = Instance.new("ScrollingFrame", Frame)
     OptionContainer.Size = UDim2.new(1, -20, 0, 90)
     OptionContainer.Position = UDim2.new(0, 10, 0, 55)
     OptionContainer.BackgroundTransparency = 1
     OptionContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
     OptionContainer.ScrollBarThickness = 2
     OptionContainer.Visible = false
-    
+
     local Layout = Instance.new("UIListLayout", OptionContainer)
     Layout.Padding = UDim.new(0, 3)
 
-    local function updateLayout()
-        OptionContainer.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y)
-    end
-    Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateLayout)
+    Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        OptionContainer.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 5)
+    end)
 
     local OptionButtons = {}
 
-    local function RefreshVisuals()
-        for opt, btn in pairs(OptionButtons) do
-            btn.BackgroundColor3 = Selected[opt] and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(35, 35, 35)
-            btn.TextColor3 = Selected[opt] and Color3.fromRGB(255, 177, 24) or Color_Text
-        end
-    end
-
     local function RefreshOptions()
-        for _, btn in pairs(OptionButtons) do btn:Destroy() end
+        for _, btn in pairs(OptionButtons) do
+            btn:Destroy()
+        end
+
         OptionButtons = {}
 
-        for _, option in pairs(Options) do
-            local OptBtn = Instance.new("TextButton")
-            OptBtn.Parent = OptionContainer
-            OptBtn.Size = UDim2.new(1, 0, 0, 20)
-            OptBtn.BackgroundColor3 = Selected[option] and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(35, 35, 35)
-            OptBtn.Text = "  " .. tostring(option)
-            OptBtn.TextColor3 = Selected[option] and Color3.fromRGB(255, 177, 24) or Color_Text
-            OptBtn.TextXAlignment = Enum.TextXAlignment.Left
-            OptBtn.Font = Enum.Font.Code
-            OptBtn.TextSize = 11
-            Instance.new("UICorner", OptBtn).CornerRadius = UDim.new(0, 4)
+        for _, option in ipairs(Options) do
+            if typeof(option) == "string" then
+                local OptBtn = Instance.new("TextButton", OptionContainer)
+                OptBtn.Size = UDim2.new(1, 0, 0, 20)
+                OptBtn.BackgroundColor3 = Selected[option] and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(35, 35, 35)
+                OptBtn.Text = "  " .. option
+                OptBtn.TextColor3 = Selected[option] and Color3.fromRGB(255, 177, 24) or Color_Text
+                OptBtn.TextXAlignment = Enum.TextXAlignment.Left
+                OptBtn.Font = Enum.Font.Code
+                OptBtn.TextSize = 11
 
-            OptBtn.MouseButton1Click:Connect(function()
-                if not isMulti then
-                    local isAlreadySelected = Selected[option]
-                    Selected = {}
-                    if not isAlreadySelected then
+                Instance.new("UICorner", OptBtn).CornerRadius = UDim.new(0, 4)
+
+                OptBtn.MouseButton1Click:Connect(function()
+                    if not isMulti then
+                        Selected = {}
                         Selected[option] = true
+                    else
+                        Selected[option] = not Selected[option]
                     end
-                else
-                    Selected[option] = not Selected[option]
-                end
 
-                RefreshVisuals()
+                    for opt, btn in pairs(OptionButtons) do
+                        btn.BackgroundColor3 = Selected[opt] and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(35, 35, 35)
+                        btn.TextColor3 = Selected[opt] and Color3.fromRGB(255, 177, 24) or Color_Text
+                    end
 
-                local tbl = {}
-                for k, v in pairs(Selected) do if v then table.insert(tbl, k) end end
-                pcall(Callback, tbl)
-            end)
+                    local tbl = {}
+                    for k, v in pairs(Selected) do
+                        if v then table.insert(tbl, k) end
+                    end
 
-            OptionButtons[option] = OptBtn
+                    pcall(Callback, tbl)
+                end)
+
+                OptionButtons[option] = OptBtn
+            end
         end
     end
 
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         local text = SearchBox.Text:lower()
+
         for opt, btn in pairs(OptionButtons) do
-            if text == "" or opt:lower():find(text) then
-                btn.Visible = true
-            else
-                btn.Visible = false
-            end
+            btn.Visible = text == "" or opt:lower():find(text, 1, true) ~= nil
         end
     end)
 
-    local Locked = requiresKey
-    local LockOverlay
-
-    if requiresKey then
-        LockOverlay = Instance.new("TextButton")
-        LockOverlay.Size = UDim2.new(1, 0, 1, 0)
-        LockOverlay.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-        LockOverlay.BackgroundTransparency = 0.3
-        LockOverlay.Text = ""
-        LockOverlay.ZIndex = 10
-        LockOverlay.Parent = Frame
-
-        local LockCorner = Instance.new("UICorner")
-        LockCorner.CornerRadius = UDim.new(0, 6)
-        LockCorner.Parent = LockOverlay
-
-        local LockImage = Instance.new("ImageLabel")
-        LockImage.Size = UDim2.new(0, 16, 0, 16)
-        LockImage.Position = UDim2.new(1, -50, 0.5, -8)
-        LockImage.BackgroundTransparency = 1
-        LockImage.Image = "rbxassetid://78672912777756"
-        LockImage.ImageColor3 = Color3.fromRGB(255, 255, 255)
-        LockImage.ZIndex = 11
-        LockImage.Parent = LockOverlay
-
-        LockOverlay.MouseButton1Click:Connect(function()
-            if Locked and Elements.KeySystem then
-                Elements.KeySystem(function(Success)
-                    if Success then
-                        Locked = false
-                        if LockOverlay then LockOverlay:Destroy() end
-                    end
-                end)
-            end
-        end)
-    end
-
     local open = false
-    click.MouseButton1Click:Connect(function()
-        if Locked then return end
 
+    click.MouseButton1Click:Connect(function()
         open = not open
-        if open then
-            SearchBox.Visible = true
-            OptionContainer.Visible = true
-            TweenService:Create(Frame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 155)}):Play()
-            TweenService:Create(DropIcon, TweenInfo.new(0.2), {Rotation = 180}):Play()
-        else
-            TweenService:Create(Frame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, 25)}):Play()
-            TweenService:Create(DropIcon, TweenInfo.new(0.2), {Rotation = 0}):Play()
-            task.wait(0.2)
-            SearchBox.Visible = false
-            OptionContainer.Visible = false
-        end
+
+        SearchBox.Visible = open
+        OptionContainer.Visible = open
+
+        TweenService:Create(Frame, TweenInfo.new(0.2), {
+            Size = UDim2.new(1, 0, 0, open and 155 or 25)
+        }):Play()
+
+        TweenService:Create(DropIcon, TweenInfo.new(0.2), {
+            Rotation = open and 180 or 0
+        }):Play()
     end)
 
     RefreshOptions()
-    if Configs.Tooltip then Elements:Tooltip(Frame, Configs.Tooltip) end
 
     return {
         GetSelected = function()
             local tbl = {}
-            for k, v in pairs(Selected) do if v then table.insert(tbl, k) end end
+            for k, v in pairs(Selected) do
+                if v then table.insert(tbl, k) end
+            end
             return tbl
         end,
+
         Update = function(NewOptions, NewDefault)
             Options = NewOptions or {}
             Selected = {}
+
             if NewDefault then
-                for _, v in pairs(NewDefault) do Selected[v] = true end
+                for _, v in pairs(NewDefault) do
+                    if typeof(v) == "string" then
+                        Selected[v] = true
+                    end
+                end
             end
+
             SearchBox.Text = ""
             RefreshOptions()
-            
-            local tbl = {}
-            for k, v in pairs(Selected) do if v then table.insert(tbl, k) end end
-            pcall(Callback, tbl)
+            pcall(Callback, {table.unpack(NewDefault or {})})
         end
     }
 end
