@@ -906,32 +906,31 @@ function MakeWindow(Configs)
     local Default = Configs.Default or 25
     local Callback = Configs.Callback or function() end
     
-    local Frame = Create("TextButton", parent, {
+    local Frame = Create("Frame", parent, {
       Size = UDim2.new(1, 0, 0, 25),
       BackgroundColor3 = Configs_HUB.Cor_Options,
-      Name = "Frame",
-      Text = 0
+      Name = "Frame"
     })Corner(Frame)Stroke(Frame)
     
-    local TextLabel = Create("TextButton", Frame, {
+    local TextLabel = Create("TextLabel", Frame, {
       TextSize = 12,
       TextColor3 = Configs_HUB.Cor_Text,
       Text = SliderName,
-      Size = UDim2.new(1, 0, 1, 0),
-      Position = UDim2.new(0, 150, 0, 0),
+      Size = UDim2.new(1, -150, 1, 0),
+      Position = UDim2.new(0, 35, 0, 0),
       BackgroundTransparency = 1,
       TextXAlignment = "Left",
       Font = Configs_HUB.Text_Font
-    })TextSetColor(TextLabel)
+    })
     
-    local TextLabelNumber = Create("TextLabel", Frame, {
+    local TextBox = Create("TextBox", Frame, {
       Font = Configs_HUB.Text_Font,
-      Size = UDim2.new(0, 20, 0, 20),
-      Text = "...",
-      Position = UDim2.new(0, 5, 0, 2.5),
-      TextScaled = true,
+      Size = UDim2.new(0, 45, 0, 20),
+      Text = tostring(Default),
+      Position = UDim2.new(1, -50, 0.5, -10),
       TextColor3 = Configs_HUB.Cor_Text,
-      BackgroundTransparency = 1
+      BackgroundTransparency = 1,
+      TextXAlignment = Enum.TextXAlignment.Right
     })
     
     local SliderBar1 = Create("TextLabel", Frame, {
@@ -966,20 +965,25 @@ function MakeWindow(Configs)
       if string.find(String, ".") then
         String = String:sub(1, 5)
       end
-      TextLabelNumber.Text = String
+      TextBox.Text = String
       Callback(Value * Increase)
     end
     
     local MouseEnterOrLeave = false
-    Frame.MouseButton1Down:Connect(function()
-      MouseEnterOrLeave = true
-      while MouseEnterOrLeave do task.wait()
-        local MousePos = UserInputService:GetMouseLocation().X - SavePos.AbsolutePosition.X
-        Slider.Position = UDim2.new(0, MousePos, 0.5, 0)
-      end
+    Frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            MouseEnterOrLeave = true
+            while MouseEnterOrLeave do task.wait()
+                local MousePos = UserInputService:GetMouseLocation().X - SavePos.AbsolutePosition.X
+                Slider.Position = UDim2.new(0, math.clamp(MousePos, 0, 100), 0.5, 0)
+            end
+        end
     end)
-    Frame.MouseLeave:Connect(function()
-      MouseEnterOrLeave = false
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            MouseEnterOrLeave = false
+        end
     end)
     
     local function SliderSet(NewValue)
@@ -1000,20 +1004,20 @@ function MakeWindow(Configs)
         UpdCounter(A_1)
       end
     end)
-    return {Slider, Increase, MaxValue, MinValue}
-  end
-  
-  function UpdateSlider(Slider, NewValue)
-    local Frame = Slider[1]
-    local Increase = Slider[2]
-    local Max = Slider[3] * Increase
-    local Min = Slider[4] * Increase
     
-    local SliderPos = (NewValue - Min) / (Max - Min)
-    local X_Offset = SliderPos * 100
-    local SliderPosition = UDim2.new(0, X_Offset + 1, 0, 0)
-    CreateTween(Frame, "Position", SliderPosition, 0.5, false)
-  end
+    TextBox.FocusLost:Connect(function()
+        local NewValue = tonumber(TextBox.Text)
+        if NewValue then
+            NewValue = math.clamp(NewValue, MinValue * Increase, MaxValue * Increase)
+            SliderSet(NewValue / Increase)
+            UpdCounter(NewValue / Increase)
+        else
+            TextBox.Text = tostring(Default)
+        end
+    end)
+    
+    return {Slider, Increase, MaxValue, MinValue}
+end
   
   function AddKeybind(parent, Configs)
     local KeybindName = Configs.Name or "Slider!!"
