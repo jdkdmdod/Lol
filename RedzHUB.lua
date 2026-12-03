@@ -1268,215 +1268,210 @@ end
   
   function AddDropdown(parent, Configs)
     local DropdownName = Configs.Name or "Dropdown!!"
-    local Default = Configs.Default or "TextBox"
-    local Options = Configs.Options or {"1", "2", "3"}
     local Default = Configs.Default or "2"
+    local Options = Configs.Options or {"1", "2", "3"}
     local Callback = Configs.Callback or function() end
-    
+
+    local Selected = {Value = Default}
+
     local TextButton = Create("TextButton", parent, {
-      Size = UDim2.new(1, 0, 0, 25),
-      BackgroundColor3 = Configs_HUB.Cor_Options,
-      Name = "Frame",
-      Text = "",
-      AutoButtonColor = false
-    })Corner(Frame)Stroke(Frame)
-    
+        Size = UDim2.new(1, 0, 0, 25),
+        BackgroundColor3 = Configs_HUB.Cor_Options,
+        Name = "Frame",
+        Text = "",
+        AutoButtonColor = false
+    })
+    Corner(TextButton)
+    Stroke(TextButton)
+
     local TextLabel = Create("TextLabel", TextButton, {
-      TextSize = 12,
-      TextColor3 = Configs_HUB.Cor_Text,
-      Text = DropdownName,
-      Size = UDim2.new(1, 0, 0, 25),
-      Position = UDim2.new(0, 35, 0, 0),
-      BackgroundTransparency = 1,
-      TextXAlignment = "Left",
-      Font = Configs_HUB.Text_Font
-    })TextSetColor(TextLabel)
-    
-    local Line = Create("Frame", TextButton, {
-      Size = UDim2.new(1, 0, 0, 1),
-      Position = UDim2.new(0, 0, 0, 25),
-      BorderSizePixel = 0,
-      BackgroundColor3 = Configs_HUB.Cor_Stroke,
-      Visible = false
-    })
-    
-    local Arrow = Create("ImageLabel", TextButton, {
-      Image = "rbxassetid://6031090990",
-      Size = UDim2.new(0, 25, 0, 25),
-      Position = UDim2.new(0, 5, 0, 0),
-      BackgroundTransparency = 1
-    })
-    
-    local DefaultText = Create("TextLabel", TextButton, {
-      BackgroundColor3 = Configs_HUB.Cor_Hub,
-      BackgroundTransparency = 0.1,
-      Position = UDim2.new(1, -20, 0, 2.5),
-      AnchorPoint = Vector2.new(1, 0),
-      Size = UDim2.new(0, 100, 0, 20),
-      TextColor3 = Configs_HUB.Cor_DarkText,
-      TextScaled = true,
-      Font = Configs_HUB.Text_Font,
-      Text = "..."
-    })Corner(DefaultText)Stroke(DefaultText)
-    
-    local ScrollBar = Create("ScrollingFrame", TextButton, {
-      Size = UDim2.new(1, 0, 1, -25),
-      Position = UDim2.new(0, 0, 0, 25),
-      CanvasSize = UDim2.new(),
-      ScrollingDirection = "Y",
-      AutomaticCanvasSize = "Y",
-      BackgroundTransparency = 1,
-      ScrollBarThickness = 2
-    })Create("UIPadding", ScrollBar, {
-      PaddingLeft = UDim.new(0, 10),
-      PaddingRight = UDim.new(0, 10),
-      PaddingTop = UDim.new(0, 10),
-      PaddingBottom = UDim.new(0, 10)
-    })Create("UIListLayout", ScrollBar, {
-      Padding = UDim.new(0, 5)
-    })
-    
-    local function AddOption(OptionName)
-      local TextButton = Create("TextButton", ScrollBar, {
-        Size = UDim2.new(1, 0, 0, 15),
-        Text = OptionName,
-        Font = Configs_HUB.Text_Font,
         TextSize = 12,
-        TextColor3 = Color3.fromRGB(180, 180, 180),
+        TextColor3 = Configs_HUB.Cor_Text,
+        Text = DropdownName,
+        Size = UDim2.new(1, 0, 0, 25),
+        Position = UDim2.new(0, 35, 0, 0),
+        BackgroundTransparency = 1,
+        TextXAlignment = "Left",
+        Font = Configs_HUB.Text_Font
+    })
+    TextSetColor(TextLabel)
+
+    local Line = Create("Frame", TextButton, {
+        Size = UDim2.new(1, 0, 0, 1),
+        Position = UDim2.new(0, 0, 0, 25),
+        BorderSizePixel = 0,
+        BackgroundColor3 = Configs_HUB.Cor_Stroke,
+        Visible = false
+    })
+
+    local Arrow = Create("ImageLabel", TextButton, {
+        Image = "rbxassetid://6031090990",
+        Size = UDim2.new(0, 25, 0, 25),
+        Position = UDim2.new(0, 5, 0, 0),
         BackgroundTransparency = 1
-      })Corner(TextButton)
-      
-      local SelectTable = {}
-      local OnOff = false
-      if OptionName == Default then
-        OnOff = true
-        TextButton.BackgroundTransparency = 0.8
-        TextButton.TextColor3 = Configs_HUB.Cor_Text
-        DefaultText.Text = OptionName
-        Callback(OptionName)
-      end
-      
-      TextButton.MouseButton1Click:Connect(function()
-        for _,v in pairs(ScrollBar:GetChildren()) do
-          if v:IsA("TextButton") then
-            v.BackgroundTransparency = 1
-            v.TextColor3 = Color3.fromRGB(180, 180, 180)
-          end
+    })
+
+    local DefaultText = Create("TextLabel", TextButton, {
+        BackgroundColor3 = Configs_HUB.Cor_Hub,
+        BackgroundTransparency = 0.1,
+        Position = UDim2.new(1, -20, 0, 2.5),
+        AnchorPoint = Vector2.new(1, 0),
+        Size = UDim2.new(0, 100, 0, 20),
+        TextColor3 = Configs_HUB.Cor_DarkText,
+        TextScaled = true,
+        Font = Configs_HUB.Text_Font,
+        Text = "..."
+    })
+    Corner(DefaultText)
+    Stroke(DefaultText)
+
+    local ScrollBar = Create("ScrollingFrame", TextButton, {
+        Size = UDim2.new(1, 0, 1, -25),
+        Position = UDim2.new(0, 0, 0, 25),
+        CanvasSize = UDim2.new(),
+        ScrollingDirection = "Y",
+        AutomaticCanvasSize = "Y",
+        BackgroundTransparency = 1,
+        ScrollBarThickness = 2
+    })
+
+    Create("UIPadding", ScrollBar, {
+        PaddingLeft = UDim.new(0, 10),
+        PaddingRight = UDim.new(0, 10),
+        PaddingTop = UDim.new(0, 10),
+        PaddingBottom = UDim.new(0, 10)
+    })
+
+    Create("UIListLayout", ScrollBar, {
+        Padding = UDim.new(0, 5)
+    })
+
+    local function AddOption(OptionName)
+        local OptionButton = Create("TextButton", ScrollBar, {
+            Size = UDim2.new(1, 0, 0, 15),
+            Text = OptionName,
+            Font = Configs_HUB.Text_Font,
+            TextSize = 12,
+            TextColor3 = Color3.fromRGB(180, 180, 180),
+            BackgroundTransparency = 1
+        })
+        Corner(OptionButton)
+
+        if OptionName == Selected.Value then
+            OptionButton.BackgroundTransparency = 0.8
+            OptionButton.TextColor3 = Configs_HUB.Cor_Text
+            DefaultText.Text = OptionName
         end
-        DefaultText.Text = OptionName
-        Callback(OptionName)
-        TextButton.BackgroundTransparency = 0.8
-        TextButton.TextColor3 = Configs_HUB.Cor_Text
-      end)
+
+        OptionButton.MouseButton1Click:Connect(function()
+            for _, v in pairs(ScrollBar:GetChildren()) do
+                if v:IsA("TextButton") then
+                    v.BackgroundTransparency = 1
+                    v.TextColor3 = Color3.fromRGB(180, 180, 180)
+                end
+            end
+
+            Selected.Value = OptionName
+            DefaultText.Text = OptionName
+            Callback(OptionName)
+
+            OptionButton.BackgroundTransparency = 0.8
+            OptionButton.TextColor3 = Configs_HUB.Cor_Text
+        end)
     end
-    
-    for _,v in pairs(Options) do
-      AddOption(v)
+
+    for _, v in pairs(Options) do
+        AddOption(v)
     end
-    
+
+    if Selected.Value ~= "" then
+        Callback(Selected.Value)
+    end
+
     local DropOnOff = false
+
     TextButton.MouseButton1Click:Connect(function()
-      local OptionSize, OptionsNumber = 25, 0
-      for _,v in pairs(ScrollBar:GetChildren()) do
-        if v:IsA("TextButton") and OptionsNumber < 5 then
-          OptionsNumber = OptionsNumber + 1
-          OptionSize = OptionSize + tonumber(v.Size.Y.Offset + 10)
+        local OptionSize, OptionsNumber = 25, 0
+
+        for _, v in pairs(ScrollBar:GetChildren()) do
+            if v:IsA("TextButton") and OptionsNumber < 5 then
+                OptionsNumber = OptionsNumber + 1
+                OptionSize = OptionSize + v.Size.Y.Offset + 10
+            end
         end
-      end
-      if not DropOnOff then
-        CreateTween(TextButton, "Size", UDim2.new(1, 0, 0, OptionSize), 0.3, false)
-        CreateTween(Arrow, "Rotation", 180, 0.3, false)
-        DropOnOff = true
-        Line.Visible = true
-      else
-        CreateTween(TextButton, "Size", UDim2.new(1, 0, 0, 25), 0.3, false)
-        CreateTween(Arrow, "Rotation", 0, 0.3, true)
-        DropOnOff = false
-        Line.Visible = false
-      end
+
+        if not DropOnOff then
+            CreateTween(TextButton, "Size", UDim2.new(1, 0, 0, OptionSize), 0.3, false)
+            CreateTween(Arrow, "Rotation", 180, 0.3, false)
+            DropOnOff = true
+            Line.Visible = true
+        else
+            CreateTween(TextButton, "Size", UDim2.new(1, 0, 0, 25), 0.3, false)
+            CreateTween(Arrow, "Rotation", 0, 0.3, true)
+            DropOnOff = false
+            Line.Visible = false
+        end
     end)
-    return {ScrollBar, Default, Callback, DefaultText}
-  end
-  
-  function UpdateDropdown(Dropdown, NewOptions)
+
+    return {ScrollBar, Default, Callback, DefaultText, Selected}
+end
+
+function UpdateDropdown(Dropdown, NewOptions)
     local ScrollBar = Dropdown[1]
-    local Default = Dropdown[2]
     local Callback = Dropdown[3]
     local DefaultText = Dropdown[4]
-    
-    for _,v in pairs(ScrollBar:GetChildren()) do
-      if v:IsA("TextButton") then
-        v:Destroy()
-      end
-    end
-    
-    local function AddOption(OptionName)
-      local TextButton = Create("TextButton", ScrollBar, {
-        Size = UDim2.new(1, 0, 0, 15),
-        Text = OptionName,
-        Font = Configs_HUB.Text_Font,
-        TextSize = 12,
-        TextColor3 = Color3.fromRGB(180, 180, 180),
-        BackgroundTransparency = 1
-      })Corner(TextButton)
-      
-      local SelectTable = {}
-      local OnOff = false
-      if OptionName == Default then
-        OnOff = true
-        TextButton.BackgroundTransparency = 0.8
-        TextButton.TextColor3 = Configs_HUB.Cor_Text
-        DefaultText.Text = OptionName
-        Callback(OptionName)
-      else
-        DefaultText.Text = "..."
-      end
-      
-      TextButton.MouseButton1Click:Connect(function()
-        for _,v in pairs(ScrollBar:GetChildren()) do
-          if v:IsA("TextButton") then
-            v.BackgroundTransparency = 1
-            v.TextColor3 = Color3.fromRGB(180, 180, 180)
-          end
+    local Selected = Dropdown[5]
+
+    local Found = false
+
+    for _, v in pairs(ScrollBar:GetChildren()) do
+        if v:IsA("TextButton") then
+            v:Destroy()
         end
-        DefaultText.Text = OptionName
-        Callback(OptionName)
-        TextButton.BackgroundTransparency = 0.8
-        TextButton.TextColor3 = Configs_HUB.Cor_Text
-      end)
     end
-    
-    for _,v in pairs(NewOptions) do
-      AddOption(v)
+
+    for _, OptionName in pairs(NewOptions) do
+        local OptionButton = Create("TextButton", ScrollBar, {
+            Size = UDim2.new(1, 0, 0, 15),
+            Text = OptionName,
+            Font = Configs_HUB.Text_Font,
+            TextSize = 12,
+            TextColor3 = Color3.fromRGB(180, 180, 180),
+            BackgroundTransparency = 1
+        })
+        Corner(OptionButton)
+
+        if OptionName == Selected.Value then
+            Found = true
+            OptionButton.BackgroundTransparency = 0.8
+            OptionButton.TextColor3 = Configs_HUB.Cor_Text
+        end
+
+        OptionButton.MouseButton1Click:Connect(function()
+            for _, v in pairs(ScrollBar:GetChildren()) do
+                if v:IsA("TextButton") then
+                    v.BackgroundTransparency = 1
+                    v.TextColor3 = Color3.fromRGB(180, 180, 180)
+                end
+            end
+
+            Selected.Value = OptionName
+            DefaultText.Text = OptionName
+            Callback(OptionName)
+
+            OptionButton.BackgroundTransparency = 0.8
+            OptionButton.TextColor3 = Configs_HUB.Cor_Text
+        end)
     end
-  end
-  
-  function AddTextLabel(parent, Configs)
-    local LabelName = Configs[1] or Configs.Name or "Text Label!!"
-    
-    local Frame = Create("Frame", parent, {
-      Size = UDim2.new(1, 0, 0, 25),
-      BackgroundColor3 = Configs_HUB.Cor_Options,
-      Name = "Frame"
-    })Corner(Frame)Stroke(Frame)
-    
-    local TextButton = Create("TextButton", Frame, {
-      TextSize = 12,
-      TextColor3 = Configs_HUB.Cor_Text,
-      Text = LabelName,
-      Size = UDim2.new(1, 0, 0, 25),
-      Position = UDim2.new(0, 20, 0, 0),
-      BackgroundTransparency = 1,
-      TextXAlignment = "Left",
-      Font = Configs_HUB.Text_Font
-    })
-    TextSetColor(TextButton)
-    return TextButton
-  end
-  
-  function SetLabel(label, NewValue)
-    label.Text = NewValue
-  end
+
+    if Found then
+        DefaultText.Text = Selected.Value
+    else
+        Selected.Value = ""
+        DefaultText.Text = "..."
+        Callback("")
+    end
+end
   
   function AddImageLabel(parent, Configs)
     local LabelName = Configs[1] or Configs.Name or ""
