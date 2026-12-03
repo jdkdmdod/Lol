@@ -70,7 +70,7 @@ local function TextSetColor(instance)
 end
 
 local ScreenGui = Create("ScreenGui", CoreGui, {
-  Name = "REDz HUB library"
+  Name = "HexHubX"
 })
 
 ScreenFind = CoreGui:FindFirstChild(ScreenGui.Name)
@@ -101,7 +101,7 @@ local ListLayout = Create("UIListLayout", Menu_Notifi, {
 })
 
 function MakeNotifi(Configs)
-  local Title = Configs.Title or "REDz HUB"
+  local Title = Configs.Title or "HexHubX"
   local text = Configs.Text or "Notificação"
   local timewait = Configs.Time or 5
   
@@ -935,7 +935,7 @@ function MakeWindow(Configs)
     
     local SliderBar1 = Create("TextLabel", Frame, {
       Size = UDim2.new(1, -20, 0, 7.5),
-      Position = UDim2.new(0, 10, 1, -15),
+      Position = UDim2.new(0, 10, 1, -7),
       AnchorPoint = Vector2.new(0, 0.5),
       BackgroundColor3 = Configs_HUB.Cor_Stroke,
       Text = ""
